@@ -27,4 +27,7 @@ public class PostRequest
 
     [JsonPropertyName("metaDescription")]
     public string? MetaDescription { get; set; }
+
+    [JsonPropertyName("generadoPorIA")]
+    public bool? GeneradoPorIA { get; set; }
 }

@@ -37,6 +37,7 @@ public class Startup
         services.Configure<AuthMessageSenderSettings>(this.configuration.GetSection("EmailSettings"));
 
         services.Configure<AppSettings>(appSettingsSection);
+        services.Configure<VercelAiSettings>(this.configuration.GetSection("VercelAiSettings"));
         string? ucemeConnection = this.configuration.GetConnectionString("UcemeConnection");
 
         if (ucemeConnection == null)
@@ -56,6 +57,9 @@ public class Startup
         services.AddTransient<ISmtpClient, SmtpClientWrapper>();
         services.AddTransient<IEmailSender, EmailSender>();
         services.AddTransient<IApplicationDbContext, ApplicationDbContext>();
+        services.AddTransient<IBlogService, BlogService>();
+        services.AddTransient<IBlogAiService, BlogAiService>();
+        services.AddHttpClient<IVercelAiClient, VercelAiClient>();
 
         // In production, the React files will be served from this directory
         services.AddControllersWithViews();

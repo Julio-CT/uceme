@@ -38,6 +38,7 @@ public class BlogService : IBlogService
                 slug = x.slug,
                 seoTitle = x.seoTitle,
                 metaDescription = x.metaDescription,
+                generadoPorIA = x.generadoPorIA,
             });
 
             data = data.Where(x => x.fecha <= DateTime.Now.Date).OrderByDescending(x => x.fecha).Skip(((page - 1) * 10) + (Math.Max(page - 2, 0) * 2)).Take(amount);
@@ -65,6 +66,7 @@ public class BlogService : IBlogService
                 slug = x.slug,
                 seoTitle = x.seoTitle,
                 metaDescription = x.metaDescription,
+                generadoPorIA = x.generadoPorIA,
             }).OrderByDescending(x => x.fecha);
 
             return data;
@@ -95,6 +97,7 @@ public class BlogService : IBlogService
                 slug = x.slug,
                 seoTitle = x.seoTitle,
                 metaDescription = x.metaDescription,
+                generadoPorIA = x.generadoPorIA,
             }).First(x => x.slug == slug);
 
             return data;
@@ -141,6 +144,7 @@ public class BlogService : IBlogService
             post.slug = blog.Slug;
             post.seoTitle = blog.SeoTitle;
             post.metaDescription = blog.MetaDescription;
+            post.generadoPorIA = blog.GeneradoPorIA;
 
             Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<Blog> updatedPost = this.context.Blog.Update(post);
             if (updatedPost.Entity.idBlog == post.idBlog)
@@ -179,6 +183,7 @@ public class BlogService : IBlogService
                 slug = blog.Slug,
                 seoTitle = blog.SeoTitle,
                 metaDescription = blog.MetaDescription,
+                generadoPorIA = blog.GeneradoPorIA,
                 idUsuario = 16,
             };
 

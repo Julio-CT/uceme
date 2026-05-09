@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
@@ -7,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
+using Uceme.Library.Services;
 
 namespace Uceme.UI.Areas.Identity.Pages.Account;
 
@@ -19,12 +21,16 @@ public class LoginModel : PageModel
 
     private readonly ILogger<LoginModel> logger;
 
+    private readonly IBlogAiService blogAiService;
+
     public LoginModel(
         SignInManager<Uceme.Model.Models.Security.ApplicationUser> signInManager,
-        ILogger<LoginModel> logger)
+        ILogger<LoginModel> logger,
+        IBlogAiService blogAiService)
     {
         this.signInManager = signInManager;
         this.logger = logger;
+        this.blogAiService = blogAiService;
     }
 
     [BindProperty]
@@ -81,6 +87,7 @@ public class LoginModel : PageModel
             if (result.Succeeded)
             {
                 this.logger.LogInformation("User logged in.");
+                this.TryScheduleMonthlyBlogPost();
                 return this.LocalRedirect(returnUrl);
             }
 
@@ -103,5 +110,20 @@ public class LoginModel : PageModel
 
         // If we got this far, something failed, redisplay form
         return this.Page();
+    }
+
+    private void TryScheduleMonthlyBlogPost()
+    {
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await this.blogAiService.EnsureMonthlyBlogEntryAsync().ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, "Failed to auto-generate the monthly AI blog post after login.");
+            }
+        });
     }
 }
