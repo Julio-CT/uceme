@@ -8,14 +8,12 @@ trigger:
 - main
 - default
 - dev
-- develop
 
 pr:
 - master
 - main
 - default
 - dev
-- develop
 
 pool:
   vmImage: 'ubuntu-latest'
