@@ -1,12 +1,12 @@
-﻿namespace Uceme.Library.Services;
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using Microsoft.Extensions.Logging;
 using Uceme.Model.Data;
 using Uceme.Model.Models;
+
+namespace Uceme.Library.Services;
 
 public class FotosService : IFotosService
 {
@@ -16,16 +16,16 @@ public class FotosService : IFotosService
 
     public FotosService(ILogger<FotosService> logger, IApplicationDbContext context)
     {
-        this.logger = logger;
-        this.context = (ApplicationDbContext)context;
+        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this.context = (ApplicationDbContext)context ?? throw new ArgumentNullException(nameof(context));
     }
 
-    public IEnumerable<Fotos> GetFotos()
+    public IEnumerable<Foto> GetFotos()
     {
         try
         {
-            IQueryable<Fotos> listaFotos = this.context.Fotos.Where(o => o.destacada != null && o.destacada.Value);
-            this.logger.LogInformation($"retrieved {listaFotos.Count()} items");
+            IQueryable<Foto> listaFotos = this.context.Fotos.Where(o => o.destacada != null && o.destacada.Value);
+            this.logger.LogInformation("retrieved {Count} items", listaFotos.Count());
 
             return listaFotos;
         }

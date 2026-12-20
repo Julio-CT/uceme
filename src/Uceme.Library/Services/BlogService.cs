@@ -1,6 +1,4 @@
-﻿namespace Uceme.Library.Services;
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
@@ -9,6 +7,8 @@ using Microsoft.Extensions.Logging;
 using Uceme.Model.Data;
 using Uceme.Model.DataContracts;
 using Uceme.Model.Models;
+
+namespace Uceme.Library.Services;
 
 public class BlogService : IBlogService
 {
@@ -20,8 +20,8 @@ public class BlogService : IBlogService
         ILogger<BlogService> logger,
         IApplicationDbContext context)
     {
-        this.logger = logger;
-        this.context = (ApplicationDbContext)context;
+        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this.context = (ApplicationDbContext)context ?? throw new ArgumentNullException(nameof(context));
     }
 
     public IEnumerable<Blog> GetBlogSubset(int amount, int page = 1)
@@ -46,7 +46,7 @@ public class BlogService : IBlogService
         }
         catch (Exception e)
         {
-            this.logger.LogError($"Error retrieving Blogs {e.Message}");
+            this.logger.LogError("Error retrieving Blogs {EMessage}", e.Message);
             throw new DataException("Error retrieving Blogs", e);
         }
     }
@@ -71,13 +71,18 @@ public class BlogService : IBlogService
         }
         catch (Exception e)
         {
-            this.logger.LogError($"Error retrieving Posts {e.Message}");
+            this.logger.LogError("Error retrieving Posts {EMessage}", e.Message);
             throw new DataException("Error retrieving Posts", e);
         }
     }
 
     public Blog GetPost(string slug)
     {
+        if (string.IsNullOrEmpty(slug) || string.IsNullOrEmpty(slug.Trim()))
+        {
+            throw new ArgumentNullException(nameof(slug));
+        }
+
         try
         {
             Blog data = this.context.Blog.Select(x => new Blog()
@@ -96,7 +101,7 @@ public class BlogService : IBlogService
         }
         catch (Exception e)
         {
-            this.logger.LogError($"Error retrieving Blogs {e.Message}");
+            this.logger.LogError("Error retrieving Blogs {EMessage}", e.Message);
             throw new DataException("Error retrieving Blogs", e);
         }
     }
@@ -113,7 +118,7 @@ public class BlogService : IBlogService
         }
         catch (Exception e)
         {
-            this.logger.LogError($"Error deleting post {e.Message}");
+            this.logger.LogError("Error deleting post {EMessage}", e.Message);
             throw new DataException("Error deleting post", e);
         }
     }
@@ -127,8 +132,6 @@ public class BlogService : IBlogService
 
         try
         {
-            this.CheckUniqueSlug(blog);
-
             Blog post = this.context.Blog.First(post => post.idBlog == blog.IdBlog);
 
             post.titulo = blog.Titulo;
@@ -147,11 +150,11 @@ public class BlogService : IBlogService
                 return result == 1;
             }
 
-            throw new DataException("Updated post Id doesn´t match the original one - it was not saved");
+            throw new DataException("Updated post Id does not match the original one - it was not saved");
         }
         catch (Exception e)
         {
-            this.logger.LogError($"Error updating post {e.Message}");
+            this.logger.LogError("Error updating post {EMessage}", e.Message);
             throw new DataException("Error updating post", e);
         }
     }
@@ -166,10 +169,6 @@ public class BlogService : IBlogService
         try
         {
             this.CheckUniqueSlug(blog);
-            if (this.context.Blog.Any(x => x.slug == blog.Slug))
-            {
-                blog.Slug = "Mas" + blog.Slug;
-            }
 
             Blog post = new Blog
             {
@@ -190,13 +189,18 @@ public class BlogService : IBlogService
         }
         catch (Exception e)
         {
-            this.logger.LogError($"Error adding post {e.Message}");
+            this.logger.LogError("Error adding post {EMessage}", e.Message);
             throw new DataException("Error adding post", e);
         }
     }
 
     public string GetNextPostImage()
     {
+        if (!this.context.Blog.Any())
+        {
+            return "1";
+        }
+
         int lastPhoto = this.context.Blog.OrderByDescending(post => post.idBlog).First().idBlog;
         return (lastPhoto + 1).ToString(CultureInfo.InvariantCulture);
     }
@@ -205,9 +209,8 @@ public class BlogService : IBlogService
     {
         if (this.context.Blog.Any(x => x.slug == blog.Slug))
         {
-            blog.Slug = "Mas" + blog.Slug;
+            blog.Slug = "Mas " + blog.Slug;
+            this.CheckUniqueSlug(blog);
         }
-
-        this.CheckUniqueSlug(blog);
     }
 }

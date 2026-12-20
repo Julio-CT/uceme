@@ -1,8 +1,8 @@
-﻿namespace Uceme.Foundation.Utilities;
-
-using System;
+﻿using System;
 using System.Net.Mail;
 using System.Threading.Tasks;
+
+namespace Uceme.Foundation.Utilities;
 
 public class SmtpClientWrapper : SmtpClient, ISmtpClient
 {
@@ -11,12 +11,6 @@ public class SmtpClientWrapper : SmtpClient, ISmtpClient
     ~SmtpClientWrapper()
     {
         this.Dispose(false);
-    }
-
-    public new void Send(MailMessage mailMessage)
-    {
-        this.CheckDisposed();
-        base.Send(mailMessage);
     }
 
     public new async Task SendMailAsync(MailMessage mailMessage)
@@ -39,7 +33,7 @@ public class SmtpClientWrapper : SmtpClient, ISmtpClient
         }
     }
 
-    protected void CheckDisposed()
+    private void CheckDisposed()
     {
         if (this.disposed)
         {

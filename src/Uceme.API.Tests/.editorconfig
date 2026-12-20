@@ -1,3 +1,0 @@
-﻿
-[*.{cs,vb}]
-dotnet_diagnostic.CA1707.severity = none

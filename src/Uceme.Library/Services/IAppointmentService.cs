@@ -1,9 +1,9 @@
-﻿namespace Uceme.Library.Services;
-
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Uceme.Model.DataContracts;
 using Uceme.Model.Models;
+
+namespace Uceme.Library.Services;
 
 public interface IAppointmentService
 {
@@ -13,7 +13,9 @@ public interface IAppointmentService
 
     IEnumerable<string> GetHours(AppointmentHoursRequest appointmentHoursRequest);
 
-    IEnumerable<Appointment> GetAppointments();
+    IEnumerable<CalendarEvent>? GetAppointmentsEvents();
+
+    IEnumerable<Appointment>? GetAppointments();
 
     IEnumerable<Appointment> GetCloseAppointments();
 

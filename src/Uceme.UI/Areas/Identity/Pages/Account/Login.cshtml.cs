@@ -1,6 +1,4 @@
-﻿namespace Uceme.UI.Areas.Identity.Pages.Account;
-
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
@@ -9,19 +7,20 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
-using Uceme.Model.Models;
+
+namespace Uceme.UI.Areas.Identity.Pages.Account;
 
 [AllowAnonymous]
 #pragma warning disable SA1649 // File name should match first type name
 public class LoginModel : PageModel
 #pragma warning restore SA1649 // File name should match first type name
 {
-    private readonly SignInManager<ApplicationUser> signInManager;
+    private readonly SignInManager<Uceme.Model.Models.Security.ApplicationUser> signInManager;
 
     private readonly ILogger<LoginModel> logger;
 
     public LoginModel(
-        SignInManager<ApplicationUser> signInManager,
+        SignInManager<Uceme.Model.Models.Security.ApplicationUser> signInManager,
         ILogger<LoginModel> logger)
     {
         this.signInManager = signInManager;
@@ -29,7 +28,7 @@ public class LoginModel : PageModel
     }
 
     [BindProperty]
-    public InputModel? Input { get; set; }
+    public Uceme.Model.Models.Security.InputModel? Input { get; set; }
 
     public IList<AuthenticationScheme>? ExternalLogins { get; }
 

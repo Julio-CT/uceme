@@ -1,12 +1,12 @@
-﻿namespace Uceme.Library.Services;
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using Microsoft.Extensions.Logging;
 using Uceme.Model.Data;
 using Uceme.Model.Models;
+
+namespace Uceme.Library.Services;
 
 public class MedicoService : IMedicoService
 {
@@ -18,23 +18,26 @@ public class MedicoService : IMedicoService
         ILogger<MedicoService> logger,
         IApplicationDbContext context)
     {
-        this.logger = logger;
-        this.context = (ApplicationDbContext)context;
+        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this.context = (ApplicationDbContext)context ?? throw new ArgumentNullException(nameof(context));
     }
 
     public IEnumerable<Usuario> GetMedicoMinVista(bool hackOrder)
     {
         try
         {
-            IQueryable<Usuario> data = this.context.Usuario.Where(us => us.idRol == 2).OrderBy(o => o.display_order).Select(o => new Usuario
-            {
-                idUsuario = o.idUsuario,
-                nombre = o.nombre,
-                apellidos = o.apellidos,
-                foto = o.foto,
-            });
+            IQueryable<Usuario> data = this.context.Usuario
+                .Where(us => us.idRol == 2)
+                .OrderBy(o => o.display_order)
+                .Select(o => new Usuario
+                {
+                    idUsuario = o.idUsuario,
+                    nombre = o.nombre,
+                    apellidos = o.apellidos,
+                    foto = o.foto,
+                });
 
-            this.logger.LogInformation($"retrieved {data.Count()} items");
+            this.logger.LogInformation("retrieved {Count} items", data.Count());
 
             return data;
         }

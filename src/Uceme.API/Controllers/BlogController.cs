@@ -1,8 +1,5 @@
-﻿namespace Uceme.API.Controllers;
-
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Data;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -17,12 +14,13 @@ using Uceme.Model.DataContracts;
 using Uceme.Model.Models;
 using Uceme.Model.Settings;
 
+namespace Uceme.API.Controllers;
+
 [Authorize]
 [Route("api/[controller]")]
 [ApiController]
-public class BlogController : Controller
+public class BlogController : BaseController
 {
-    private readonly ILogger<BlogController> logger;
     private readonly IOptions<AppSettings> configuration;
     private readonly IBlogService blogService;
 
@@ -30,178 +28,202 @@ public class BlogController : Controller
         IBlogService blogService,
         IOptions<AppSettings> configuration,
         ILogger<BlogController> logger)
+        : base(logger)
     {
         this.blogService = blogService ?? throw new ArgumentNullException(nameof(blogService));
         this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     [HttpGet("getblogsubset")]
     [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public ActionResult<IEnumerable<Blog>> GetBlogSubset(int amount)
     {
-        IEnumerable<Blog> result;
-        try
-        {
-            result = this.blogService.GetBlogSubset(amount);
-        }
-        catch (DataException ex)
-        {
-            this.logger.LogError(ex.Message);
-            return this.BadRequest();
-        }
-
-        return result.ToList();
+        var result = this.HandleControllerOperation(
+            () => this.blogService.GetBlogSubset(amount),
+            "retrieving blog subset with amount",
+            amount);
+        return this.Ok(result);
     }
 
     [HttpGet("getbloglist")]
     [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public ActionResult<IEnumerable<Blog>> GetBlogList(int page = 1)
     {
-        IEnumerable<Blog> result;
-        try
-        {
-            result = this.blogService.GetBlogSubset(page == 1 ? 10 : 12, page);
-        }
-        catch (DataException ex)
-        {
-            this.logger.LogError(ex.Message);
-            return this.BadRequest();
-        }
-
-        return result.ToList();
+        var result = this.HandleControllerOperation(
+            () => this.blogService.GetBlogSubset(page == 1 ? 10 : 12, page),
+            "retrieving blog list for page",
+            page);
+        return this.Ok(result);
     }
 
     [HttpGet("getallposts")]
     [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public ActionResult<IEnumerable<Blog>> GetAllPosts()
     {
-        IEnumerable<Blog> result;
-        try
-        {
-            result = this.blogService.GetAllPosts();
-        }
-        catch (DataException ex)
-        {
-            this.logger.LogError(ex.Message);
-            return this.BadRequest();
-        }
-
-        return result.ToList();
+        var result = this.HandleControllerOperation(
+            this.blogService.GetAllPosts,
+            "retrieving all blog posts");
+        return this.Ok(result);
     }
 
     [HttpGet("getpost")]
     [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public ActionResult<Blog> GetPost(string slug)
     {
         if (string.IsNullOrEmpty(slug))
         {
-            return this.BadRequest($"'{nameof(slug)}' cannot be null or empty.");
+            return this.BadRequest(new ProblemDetails
+            {
+                Title = "Invalid Request",
+                Detail = "Blog post slug is required",
+                Status = StatusCodes.Status400BadRequest,
+            });
         }
 
-        Blog result;
-        try
-        {
-            result = this.blogService.GetPost(slug);
-        }
-        catch (DataException ex)
-        {
-            this.logger.LogError(ex.Message);
-            return this.BadRequest();
-        }
+        var result = this.HandleControllerOperation(
+            () =>
+            {
+                var result = this.blogService.GetPost(slug);
+                if (result == null)
+                {
+                    throw new Exception($"Blog post with slug '{slug}' not found");
+                }
 
-        return result;
+                return result;
+            },
+            "retrieving blog post with slug",
+            slug);
+        return this.Ok(result);
     }
 
-    [HttpGet("deletepost")]
+    [HttpDelete("deletepost/{postId}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public ActionResult<bool> DeletePost(int postId)
     {
-        bool result;
-        try
-        {
-            result = this.blogService.DeletePost(postId);
-        }
-        catch (DataException ex)
-        {
-            this.logger.LogError(ex.Message);
-            return this.BadRequest();
-        }
+        var result = this.HandleControllerOperation(
+            () =>
+            {
+                var result = this.blogService.DeletePost(postId);
+                if (!result)
+                {
+                    throw new Exception($"Blog post with ID {postId} not found");
+                }
 
-        return result;
+                return result;
+            },
+            "deleting blog post",
+            postId);
+        return this.Ok(result);
     }
 
     [HttpPost("addpost")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public ActionResult<bool> AddPost([FromBody] PostRequest postRequest)
     {
         if (postRequest == null)
         {
-            return this.BadRequest("post is null");
+            return this.BadRequest(new ProblemDetails
+            {
+                Title = "Invalid Request",
+                Detail = "Post request data is required",
+                Status = StatusCodes.Status400BadRequest,
+            });
         }
 
-        bool result;
-        try
-        {
-            if (postRequest.IdBlog != 0)
+        var result = this.HandleControllerOperation(
+            () =>
             {
-                result = this.blogService.UpdatePost(postRequest);
-            }
-            else
-            {
-                result = this.blogService.AddPost(postRequest);
-            }
-        }
-        catch (DataException ex)
-        {
-            this.logger.LogError(ex.Message);
-            return this.StatusCode(StatusCodes.Status500InternalServerError);
-        }
-
-        return result;
+                var result = postRequest.IdBlog != 0 ?
+                    this.blogService.UpdatePost(postRequest) :
+                    this.blogService.AddPost(postRequest);
+                return result;
+            },
+            $"{(postRequest.IdBlog != 0 ? "updating" : "adding")} blog post",
+            postRequest.IdBlog);
+        return this.Ok(result);
     }
 
     [HttpPost("onpostuploadasync")]
-    public async Task<ActionResult<string>> OnPostUploadAsync([FromForm] IFormFile file)
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    public async Task<ActionResult<string>> OnPostUploadAsync(IFormFile file)
     {
-        if (file is null)
+        if (file is null || file.Length == 0)
         {
-            return this.BadRequest("file to upload is null");
+            return this.BadRequest(new ProblemDetails
+            {
+                Title = "Invalid Request",
+                Detail = "File is required and must not be empty",
+                Status = StatusCodes.Status400BadRequest,
+            });
+        }
+
+        string[] allowedImageTypes = new string[] { "IMAGE/JPEG", "IMAGE/PNG" };
+        if (!allowedImageTypes.Contains(file.ContentType.ToUpperInvariant())
+            || Path.GetExtension(file.FileName).Length >= 6)
+        {
+            return this.BadRequest(new ProblemDetails
+            {
+                Title = "Invalid File Format",
+                Detail = "File must be a JPEG or PNG image",
+                Status = StatusCodes.Status400BadRequest,
+            });
         }
 
         if (this.configuration?.Value?.BlogImagesDir == null
             || !Directory.Exists(this.configuration?.Value?.BlogImagesDir))
         {
-            return this.StatusCode(StatusCodes.Status502BadGateway);
+            return this.StatusCode(StatusCodes.Status502BadGateway, new ProblemDetails
+            {
+                Title = "Configuration Error",
+                Detail = "Blog images directory is not properly configured",
+                Status = StatusCodes.Status502BadGateway,
+            });
         }
-
-        string blogImagesFolder = this.configuration.Value.BlogImagesDir;
-        string[] allowedImageTypes = new string[] { "IMAGE/JPEG", "IMAGE/PNG" };
-        if (!allowedImageTypes.Contains(file.ContentType.ToUpperInvariant()))
-        {
-            return this.BadRequest("file to upload is not in the correct format");
-        }
-
-        string webPFileName = string.Empty;
 
         try
         {
-            if (file.Length > 0 && Path.GetExtension(file.FileName).Length < 6)
-            {
-                string filename = "Blog" + this.blogService.GetNextPostImage();
-                filename += Path.GetExtension(file.FileName);
+            string blogImagesFolder = this.configuration.Value.BlogImagesDir;
+            string filename = "Blog" + Guid.NewGuid().ToString("N");
+            filename += Path.GetExtension(file.FileName);
 
 #pragma warning disable CA3003 // Review code for file path injection vulnerabilities
-                SaveToOriginalFormat(file, filename, blogImagesFolder);
-                webPFileName = await SaveToWebP(file, filename, blogImagesFolder).ConfigureAwait(false);
+            // SaveToOriginalFormat(file, filename, blogImagesFolder);
+            var webPFileName = await SaveToWebP(file, filename, blogImagesFolder).ConfigureAwait(false);
 #pragma warning restore CA3003 // Review code for file path injection vulnerabilities
-            }
+
+            return this.Ok(webPFileName);
         }
         catch (Exception ex)
         {
-            this.logger.LogError(ex.Message);
-            return this.StatusCode(StatusCodes.Status500InternalServerError);
+            this.logger.LogError(ex, "Error uploading file {FileName}", file.FileName);
+            return this.StatusCode(StatusCodes.Status500InternalServerError, new ProblemDetails
+            {
+                Title = "Server Error",
+                Detail = "An unexpected error occurred while uploading the file",
+                Status = StatusCodes.Status500InternalServerError,
+            });
         }
-
-        return webPFileName;
     }
 
     private static async Task<string> SaveToWebP(IFormFile file, string filename, string blogImagesFolder)
@@ -210,7 +232,6 @@ public class BlogController : Controller
         string webPImagePath = Path.Combine(blogImagesFolder, webPFileName);
         using (FileStream webpst = System.IO.File.Create(webPImagePath))
         {
-            // Then save in WebP format
             using (Image someImage = await Image.LoadAsync(file.OpenReadStream()).ConfigureAwait(false))
             {
                 await someImage.SaveAsWebpAsync(webpst).ConfigureAwait(false);
@@ -218,17 +239,5 @@ public class BlogController : Controller
         }
 
         return webPFileName;
-    }
-
-    private static void SaveToOriginalFormat(IFormFile file, string filename, string blogImagesFolder)
-    {
-        string filePath = Path.Combine(
-            blogImagesFolder,
-            filename);
-        using (FileStream stream = System.IO.File.Create(filePath))
-        {
-            //// Save the image in its original format for fallback
-            file.CopyToAsync(stream);
-        }
     }
 }

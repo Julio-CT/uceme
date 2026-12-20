@@ -26,13 +26,17 @@
                 "createDefaultProgram": true
             },
             "extends": [
-                "airbnb-typescript-prettier",
-                "prettier/@typescript-eslint",
+                "airbnb",
+                "airbnb-typescript",
+                "prettier",
                 "plugin:prettier/recommended"
+            ],
+            "plugins": [
+                "prettier"
             ],
             "rules": {
                 "no-restricted-globals": "off",
-                "prettier/prettier": ["error", { "endOfLine": "auto" }] 
+                "prettier/prettier": ["error", { "endOfLine": "auto" }]
             }
         },
         {
@@ -41,14 +45,17 @@
                 "**/*.spec.ts",
                 "**/*.stub.ts",
                 "**/*.test.tsx",
-                "**/*.d.ts"
+                "**/*.d.ts",
+                "src/testUtils/**"
             ],
             "extends": [
                 "plugin:jest/recommended",
-                "prettier/@typescript-eslint"
+                "prettier",
+                "plugin:prettier/recommended"
             ],
             "plugins": [
-                "jest"
+                "jest",
+                "prettier"
             ],
             "env": {
                 "jest/globals": true
@@ -62,7 +69,15 @@
                 "createDefaultProgram": true
             },
             "rules": {
-                "@typescript-eslint/no-unused-vars": "warn"
+                "@typescript-eslint/no-unused-vars": "warn",
+                "import/no-extraneous-dependencies": [
+                    "error",
+                    {
+                        "devDependencies": true,
+                        "optionalDependencies": false,
+                        "peerDependencies": false
+                    }
+                ]
             }
         },
         {

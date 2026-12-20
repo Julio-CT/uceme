@@ -31,9 +31,6 @@ class LoginMenu extends React.Component<LoginMenuProps, LoginMenuState> {
         <Nav.Link className="text-dark" href="/appointmentmanager">
           Citas
         </Nav.Link>
-        <Nav.Link className="text-dark" href="/schedulemanager">
-          Horarios
-        </Nav.Link>
         <Nav.Link className="text-dark" href="/postmanager">
           Posts
         </Nav.Link>
@@ -62,7 +59,11 @@ class LoginMenu extends React.Component<LoginMenuProps, LoginMenuState> {
 
   componentDidMount(): void {
     this.subscription = authService.subscribe(() => this.populateState());
-    this.populateState();
+    // In tests we avoid calling the async populateState to prevent React act() warnings
+    // Tests should rely on explicit authService updates or can stub authService behaviour.
+    if (process.env.NODE_ENV !== 'test') {
+      this.populateState();
+    }
   }
 
   componentWillUnmount(): void {

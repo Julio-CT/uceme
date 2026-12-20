@@ -1,4 +1,4 @@
-@import '../../variables.scss';
+@import '../../common.scss';
 
 html {
   font-size: 14px;
@@ -7,6 +7,12 @@ html {
 @media (width >= 768px) {
   html {
     font-size: 16px;
+  }
+}
+
+@media (width < 768px) {
+  .btn-group {
+    max-width: 85%;
   }
 }
 

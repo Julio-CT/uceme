@@ -1,8 +1,5 @@
-﻿namespace Uceme.API.Controllers;
-
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Data;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -16,12 +13,13 @@ using Uceme.Model.DataContracts;
 using Uceme.Model.Models;
 using Uceme.Model.Settings;
 
+namespace Uceme.API.Controllers;
+
 [Authorize]
 [Route("api/[controller]")]
 [ApiController]
-public class TechniqueController : Controller
+public class TechniqueController : BaseController
 {
-    private readonly ILogger<TechniqueController> logger;
     private readonly ITechniqueService techniqueService;
     private readonly IOptions<AppSettings> configuration;
 
@@ -29,155 +27,184 @@ public class TechniqueController : Controller
         ITechniqueService techniqueService,
         IOptions<AppSettings> configuration,
         ILogger<TechniqueController> logger)
+        : base(logger)
     {
         this.techniqueService = techniqueService ?? throw new ArgumentNullException(nameof(techniqueService));
-        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
     }
 
     [HttpGet("gettechniques")]
     [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public ActionResult<IEnumerable<Tecnica>> GetTechniques()
     {
-        IEnumerable<Tecnica> result;
-        try
-        {
-            result = this.techniqueService.GetTechniques();
-        }
-        catch (DataException)
-        {
-            this.logger.LogError("error returning techniques");
-            return this.BadRequest();
-        }
-
-        return result.ToList();
+        var result = this.HandleControllerOperation(
+            () => this.techniqueService.GetTechniques().ToList(),
+            "retrieving techniques list");
+        return this.Ok(result);
     }
 
     [HttpGet("gettechnique")]
     [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public ActionResult<Tecnica> GetTechnique(int techinqueId)
     {
-        Tecnica result;
-        try
+        var result = this.HandleControllerOperation(
+            () => this.techniqueService.GetTechnique(techinqueId),
+            "retrieving technique",
+            techinqueId);
+        if (result == null)
         {
-            result = this.techniqueService.GetTechnique(techinqueId);
-        }
-        catch (DataException)
-        {
-            this.logger.LogError("error returning technique");
-            return this.BadRequest();
+            return this.NotFound();
         }
 
-        return result;
+        return this.Ok(result);
     }
 
-    [HttpGet("deletetechnique")]
+    [HttpDelete("deletetechnique/{techId}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public ActionResult<bool> DeleteTech(int techId)
     {
-        bool result;
-        try
+        var result = this.HandleControllerOperation(
+            () => this.techniqueService.DeleteTechnique(techId),
+            "deleting technique",
+            techId);
+        if (!result)
         {
-            result = this.techniqueService.DeleteTechnique(techId);
-        }
-        catch (DataException)
-        {
-            this.logger.LogError("error deleting technique");
-            return this.BadRequest();
+            return this.NotFound();
         }
 
-        return result;
+        return this.Ok(result);
     }
 
-    [HttpGet("updatetech")]
-    public ActionResult<Tecnica> UpdateTech(Tecnica post)
+    [HttpPut("updatetech")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public ActionResult<Tecnica> UpdateTech([FromBody] Tecnica post)
     {
         if (post is null)
         {
-            return this.BadRequest($"'{nameof(post)}' cannot be null or empty.");
+            return this.BadRequest(new ProblemDetails
+            {
+                Title = "Invalid Request",
+                Detail = "Technique data is required",
+                Status = StatusCodes.Status400BadRequest,
+            });
         }
 
-        Tecnica result;
-        try
+        var result = this.HandleControllerOperation(
+            () => this.techniqueService.UpdateTechnique(post),
+            "updating technique",
+            post.idTecnica);
+        if (result == null)
         {
-            result = this.techniqueService.UpdateTechnique(post);
-        }
-        catch (DataException)
-        {
-            this.logger.LogError("error updating technique");
-            return this.BadRequest();
+            return this.NotFound();
         }
 
-        return result;
+        return this.Ok(result);
     }
 
     [HttpPost("addtech")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public ActionResult<bool> AddTech([FromBody] TechniqueRequest postRequest)
     {
         if (postRequest == null)
         {
-            return this.BadRequest($"'{nameof(postRequest)}' cannot be null or empty.");
+            return this.BadRequest(new ProblemDetails
+            {
+                Title = "Invalid Request",
+                Detail = "Technique request data is required",
+                Status = StatusCodes.Status400BadRequest,
+            });
         }
 
-        bool result;
-        try
+        var result = this.HandleControllerOperation(
+            () => postRequest.IdTech != 0 ?
+                this.techniqueService.UpdateTechnique(postRequest) :
+                this.techniqueService.AddTechnique(postRequest),
+            postRequest.IdTech != 0 ? "updating" : "adding",
+            postRequest.IdTech);
+        if (!result)
         {
-            if (postRequest.IdTech != 0)
-            {
-                result = this.techniqueService.UpdateTechnique(postRequest);
-            }
-            else
-            {
-                result = this.techniqueService.AddTechnique(postRequest);
-            }
-        }
-        catch (DataException)
-        {
-            this.logger.LogError("error adding technique");
-            return this.BadRequest();
+            return this.NotFound();
         }
 
-        return result;
+        return this.Ok(result);
     }
 
     [HttpPost("ontechuploadasync")]
-    public async Task<ActionResult<string>> OnTechUploadAsync([FromForm] IFormFile file)
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    public async Task<ActionResult<string>> OnTechUploadAsync(IFormFile file)
     {
         if (file is null)
         {
-            return this.BadRequest($"'{nameof(file)}' cannot be null or empty.");
+            return this.BadRequest(new ProblemDetails
+            {
+                Title = "Invalid Request",
+                Detail = "File is required",
+                Status = StatusCodes.Status400BadRequest,
+            });
         }
 
         if (this.configuration?.Value?.BlogImagesDir == null
             || !Directory.Exists(this.configuration?.Value?.BlogImagesDir))
         {
-            return this.StatusCode(StatusCodes.Status502BadGateway);
+            return this.StatusCode(StatusCodes.Status502BadGateway, new ProblemDetails
+            {
+                Title = "Configuration Error",
+                Detail = "Images directory is not properly configured",
+                Status = StatusCodes.Status502BadGateway,
+            });
         }
-
-        string filename = string.Empty;
 
         try
         {
-            if (file.Length > 0 && Path.GetExtension(file.FileName).Length < 5)
+            if (file.Length == 0 || Path.GetExtension(file.FileName).Length >= 5)
             {
-                filename = "Blog" + this.techniqueService.GetNextTechImage() + Path.GetExtension(file.FileName);
-                string filePath = Path.Combine(
-                    this.configuration.Value.BlogImagesDir,
-                    filename);
+                return this.BadRequest(new ProblemDetails
+                {
+                    Title = "Invalid File",
+                    Detail = "File is empty or has an invalid extension",
+                    Status = StatusCodes.Status400BadRequest,
+                });
+            }
+
+            var filename = "Blog" + this.techniqueService.GetNextTechImage() + Path.GetExtension(file.FileName);
+            var filePath = Path.Combine(this.configuration.Value.BlogImagesDir, filename);
 
 #pragma warning disable CA3003 // Review code for file path injection vulnerabilities
-                using (FileStream stream = System.IO.File.Create(filePath))
-                {
-                    await file.CopyToAsync(stream).ConfigureAwait(false);
-                }
-#pragma warning restore CA3003 // Review code for file path injection vulnerabilities
+            using (var stream = System.IO.File.Create(filePath))
+            {
+                await file.CopyToAsync(stream).ConfigureAwait(false);
             }
-        }
-        catch (Exception)
-        {
-            this.logger.LogError("error uploading technique");
-            return this.StatusCode(StatusCodes.Status500InternalServerError);
-        }
+#pragma warning restore CA3003 // Review code for file path injection vulnerabilities
 
-        return filename;
+            return this.Ok(filename);
+        }
+        catch (Exception ex)
+        {
+            this.logger.LogError(ex, "Error uploading file {FileName}", file.FileName);
+            return this.StatusCode(StatusCodes.Status500InternalServerError, new ProblemDetails
+            {
+                Title = "Server Error",
+                Detail = "An unexpected error occurred while uploading the file",
+                Status = StatusCodes.Status500InternalServerError,
+            });
+        }
     }
 }

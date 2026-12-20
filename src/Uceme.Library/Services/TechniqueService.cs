@@ -1,6 +1,4 @@
-﻿namespace Uceme.Library.Services;
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -9,44 +7,31 @@ using Uceme.Model.Data;
 using Uceme.Model.DataContracts;
 using Uceme.Model.Models;
 
+namespace Uceme.Library.Services;
+
 public class TechniqueService : ITechniqueService
 {
     private readonly ILogger<TechniqueService> logger;
-
     private readonly ApplicationDbContext context;
 
     public TechniqueService(ILogger<TechniqueService> logger, IApplicationDbContext context)
     {
-        this.logger = logger;
-        this.context = (ApplicationDbContext)context;
+        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this.context = (ApplicationDbContext)context ?? throw new ArgumentNullException(nameof(context));
     }
 
     public IEnumerable<Tecnica> GetTechniques()
     {
-        try
-        {
-            Microsoft.EntityFrameworkCore.DbSet<Tecnica> data = this.context.Tecnica;
-
-            return data;
-        }
-        catch (Exception e)
-        {
-            this.logger.LogError($"Error retrieving Techniques {e.Message}");
-            throw new DataException("Error retrieving Techniques", e);
-        }
+        return this.ExecuteWithDataExceptionHandling(
+            () => this.context.Tecnica,
+            "Error retrieving Techniques");
     }
 
     public Tecnica GetTechnique(int techniqueId)
     {
-        try
-        {
-            return this.context.Tecnica.First(x => x.idTecnica == techniqueId);
-        }
-        catch (Exception e)
-        {
-            this.logger.LogError($"Error retrieving Techniques {e.Message}");
-            throw new DataException("Error retrieving Techniques", e);
-        }
+        return this.ExecuteWithDataExceptionHandling(
+            () => this.context.Tecnica.First(x => x.idTecnica == techniqueId),
+            "Error retrieving Techniques");
     }
 
     public bool DeleteTechnique(int techId)
@@ -72,5 +57,18 @@ public class TechniqueService : ITechniqueService
     public string GetNextTechImage()
     {
         throw new NotImplementedException();
+    }
+
+    private T ExecuteWithDataExceptionHandling<T>(Func<T> func, string errorMessage)
+    {
+        try
+        {
+            return func();
+        }
+        catch (Exception e)
+        {
+            this.logger.LogError("{ErrorMessage} {EMessage}", errorMessage, e.Message);
+            throw new DataException(errorMessage, e);
+        }
     }
 }

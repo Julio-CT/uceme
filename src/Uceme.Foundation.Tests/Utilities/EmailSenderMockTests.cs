@@ -1,6 +1,4 @@
-﻿namespace Uceme.Foundation.Tests;
-
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Net.Mail;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
@@ -8,8 +6,9 @@ using Microsoft.Extensions.Options;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using Uceme.Foundation.Tools;
-using Uceme.Foundation.Utilities;
 using Uceme.Model.Settings;
+
+namespace Uceme.Foundation.Tests.Utilities;
 
 [TestClass]
 public class EmailSenderMockTests
@@ -43,11 +42,11 @@ public class EmailSenderMockTests
 
         IOptions<AuthMessageSenderSettings> options = Options.Create(appSettings);
 
-        Mock<ISmtpClient> smtpClientMock = new Mock<ISmtpClient>();
+        Mock<Uceme.Foundation.Utilities.ISmtpClient> smtpClientMock = new Mock<Uceme.Foundation.Utilities.ISmtpClient>();
 
         smtpClientMock.Setup(x => x.SendMailAsync(It.IsAny<MailMessage>())).Verifiable();
 
-        EmailSender sut = new EmailSender(options, smtpClientMock.Object);
+        Uceme.Foundation.Utilities.EmailSender sut = new Uceme.Foundation.Utilities.EmailSender(options, smtpClientMock.Object);
         string email = this.emailTo;
         string subject = "BB";
         string htmlMessage = "CC";
@@ -75,11 +74,11 @@ public class EmailSenderMockTests
 
         IOptions<AuthMessageSenderSettings> options = Options.Create(appSettings);
 
-        Mock<ISmtpClient> smtpClientMock = new Mock<ISmtpClient>();
+        Mock<Uceme.Foundation.Utilities.ISmtpClient> smtpClientMock = new Mock<Uceme.Foundation.Utilities.ISmtpClient>();
 
         smtpClientMock.Setup(x => x.SendMailAsync(It.IsAny<MailMessage>())).Verifiable();
 
-        EmailSender sut = new EmailSender(options, smtpClientMock.Object);
+        Uceme.Foundation.Utilities.EmailSender sut = new Uceme.Foundation.Utilities.EmailSender(options, smtpClientMock.Object);
         List<string> emails = new List<string>()
         {
             this.emailTo,
@@ -90,74 +89,6 @@ public class EmailSenderMockTests
 
         //// ACT
         await sut.SendEmailAsync(emails, subject, htmlMessage).ConfigureAwait(false);
-
-        //// ASSERT
-        smtpClientMock.VerifyAll();
-    }
-
-    [TestMethod]
-    [TestCategory("MockTests")]
-    public async Task SendEmailToOneAddress()
-    {
-        //// ARRANGE
-        AuthMessageSenderSettings appSettings = new AuthMessageSenderSettings()
-        {
-            EmailFrom = this.emailTo,
-            HostSmtp = "smtp.gmail.com",
-            PortSmtp = 587,
-            CredentialUser = "notificaciones.uceme@gmail.com",
-            CredentialPassword = await AesDecrypt.DecryptAsync(this.encryptPass).ConfigureAwait(false),
-        };
-
-        IOptions<AuthMessageSenderSettings> options = Options.Create(appSettings);
-
-        Mock<ISmtpClient> smtpClientMock = new Mock<ISmtpClient>();
-
-        smtpClientMock.Setup(x => x.Send(It.IsAny<MailMessage>())).Verifiable();
-
-        EmailSender sut = new EmailSender(options, smtpClientMock.Object);
-        string email = this.emailTo;
-        string subject = "BB";
-        string htmlMessage = "CC";
-
-        //// ACT
-        sut.SendEmail(email, subject, htmlMessage);
-
-        //// ASSERT
-        smtpClientMock.VerifyAll();
-    }
-
-    [TestMethod]
-    [TestCategory("MockTests")]
-    public async Task SendEmailToMoreThanOneAddress()
-    {
-        //// ARRANGE
-        AuthMessageSenderSettings appSettings = new AuthMessageSenderSettings()
-        {
-            EmailFrom = this.emailTo,
-            HostSmtp = "smtp.gmail.com",
-            PortSmtp = 587,
-            CredentialUser = "notificaciones.uceme@gmail.com",
-            CredentialPassword = await AesDecrypt.DecryptAsync(this.encryptPass).ConfigureAwait(false),
-        };
-
-        IOptions<AuthMessageSenderSettings> options = Options.Create(appSettings);
-
-        Mock<ISmtpClient> smtpClientMock = new Mock<ISmtpClient>();
-
-        smtpClientMock.Setup(x => x.Send(It.IsAny<MailMessage>())).Verifiable();
-
-        EmailSender sut = new EmailSender(options, smtpClientMock.Object);
-        List<string> emails = new List<string>()
-        {
-            this.emailTo,
-            "test.uceme+test@gmail.com",
-        };
-        string subject = "BB";
-        string htmlMessage = "CC";
-
-        //// ACT
-        sut.SendEmail(emails, subject, htmlMessage);
 
         //// ASSERT
         smtpClientMock.VerifyAll();
