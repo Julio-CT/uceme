@@ -41,10 +41,72 @@ public class VercelAiClient : IVercelAiClient
             throw new InvalidOperationException("Missing Vercel API key in configuration.");
         }
 
+        using HttpRequestMessage request = this.BuildChatCompletionsRequest(apiKey, prompt);
+        using HttpResponseMessage response = await this.httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        string responseContent = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            this.logger.LogError("Vercel AI request failed with status {StatusCode}: {Response}", response.StatusCode, responseContent);
+            throw new HttpRequestException($"Vercel AI request failed with status {response.StatusCode}");
+        }
+
+        return this.ParseGeneratedText(responseContent);
+    }
+
+    private static string? TryExtractFromChoices(JsonElement root)
+    {
+        if (!root.TryGetProperty("choices", out JsonElement choicesElement)
+            || choicesElement.ValueKind != JsonValueKind.Array
+            || choicesElement.GetArrayLength() == 0)
+        {
+            return null;
+        }
+
+        JsonElement firstChoice = choicesElement[0];
+        if (firstChoice.TryGetProperty("message", out JsonElement messageElement)
+            && messageElement.TryGetProperty("content", out JsonElement contentElement))
+        {
+            return contentElement.GetString() ?? string.Empty;
+        }
+
+        if (firstChoice.TryGetProperty("text", out JsonElement textElement))
+        {
+            return textElement.GetString() ?? string.Empty;
+        }
+
+        return null;
+    }
+
+    private static string? TryExtractFromOutput(JsonElement root)
+    {
+        if (!root.TryGetProperty("output", out JsonElement outputElement)
+            || outputElement.ValueKind != JsonValueKind.Array
+            || outputElement.GetArrayLength() == 0)
+        {
+            return null;
+        }
+
+        JsonElement first = outputElement[0];
+        if (first.ValueKind == JsonValueKind.String)
+        {
+            return first.GetString() ?? string.Empty;
+        }
+
+        if (first.TryGetProperty("content", out JsonElement contentElement))
+        {
+            return contentElement.GetString() ?? string.Empty;
+        }
+
+        return null;
+    }
+
+    private HttpRequestMessage BuildChatCompletionsRequest(string apiKey, string prompt)
+    {
         string model = string.IsNullOrWhiteSpace(this.settings.Model) ? "gpt-4o-mini" : this.settings.Model.Trim();
         string baseUrl = this.settings.BaseUrl?.ToString()?.TrimEnd('/') ?? "https://ai-gateway.vercel.sh/v1";
 
-        using HttpRequestMessage request = new(HttpMethod.Post, $"{baseUrl}/chat/completions");
+        HttpRequestMessage request = new(HttpMethod.Post, $"{baseUrl}/chat/completions");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
@@ -66,56 +128,31 @@ public class VercelAiClient : IVercelAiClient
             Encoding.UTF8,
             "application/json");
 
-        using HttpResponseMessage response = await this.httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
-        string responseContent = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        return request;
+    }
 
-        if (!response.IsSuccessStatusCode)
-        {
-            this.logger.LogError("Vercel AI request failed with status {StatusCode}: {Response}", response.StatusCode, responseContent);
-            throw new HttpRequestException($"Vercel AI request failed with status {response.StatusCode}");
-        }
-
+    private string ParseGeneratedText(string responseContent)
+    {
         try
         {
             using JsonDocument document = JsonDocument.Parse(responseContent);
+            JsonElement root = document.RootElement;
 
-            if (document.RootElement.TryGetProperty("choices", out JsonElement choicesElement)
-                && choicesElement.ValueKind == JsonValueKind.Array
-                && choicesElement.GetArrayLength() > 0)
+            string? choiceText = TryExtractFromChoices(root);
+            if (choiceText is not null)
             {
-                JsonElement firstChoice = choicesElement[0];
-                if (firstChoice.TryGetProperty("message", out JsonElement messageElement)
-                    && messageElement.TryGetProperty("content", out JsonElement contentElement))
-                {
-                    return contentElement.GetString() ?? string.Empty;
-                }
-
-                if (firstChoice.TryGetProperty("text", out JsonElement textElement))
-                {
-                    return textElement.GetString() ?? string.Empty;
-                }
+                return choiceText;
             }
 
-            if (document.RootElement.TryGetProperty("result", out JsonElement resultElement))
+            if (root.TryGetProperty("result", out JsonElement resultElement))
             {
                 return resultElement.GetString() ?? string.Empty;
             }
 
-            if (document.RootElement.TryGetProperty("output", out JsonElement outputElement))
+            string? outputText = TryExtractFromOutput(root);
+            if (outputText is not null)
             {
-                if (outputElement.ValueKind == JsonValueKind.Array && outputElement.GetArrayLength() > 0)
-                {
-                    JsonElement first = outputElement[0];
-                    if (first.ValueKind == JsonValueKind.String)
-                    {
-                        return first.GetString() ?? string.Empty;
-                    }
-
-                    if (first.TryGetProperty("content", out JsonElement contentElement))
-                    {
-                        return contentElement.GetString() ?? string.Empty;
-                    }
-                }
+                return outputText;
             }
 
             return responseContent;

@@ -44,6 +44,7 @@ function BlogHome(): ReactElement {
                 caption: obj.titulo,
                 link: `/post/${obj.slug}`,
                 slug: obj.slug,
+                generadoPorIA: obj.generadoPorIA,
                 date: new Intl.DateTimeFormat('en-GB', {
                   year: 'numeric',
                   month: 'long',
@@ -109,6 +110,11 @@ function BlogHome(): ReactElement {
                       <div className="article-meta">
                         <p className="article-date">{post.date}</p>
                         <p className="article-author">{post.metaDescription}</p>
+                        {post.generadoPorIA && (
+                          <span className="badge bg-info text-dark ms-2">
+                            IA
+                          </span>
+                        )}
                       </div>
                     </div>
                   </article>

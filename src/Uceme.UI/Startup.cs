@@ -38,6 +38,7 @@ public class Startup
 
         services.Configure<AppSettings>(appSettingsSection);
         services.Configure<VercelAiSettings>(this.configuration.GetSection("VercelAiSettings"));
+        services.Configure<FrontiersRssSettings>(this.configuration.GetSection("FrontiersRssSettings"));
         string? ucemeConnection = this.configuration.GetConnectionString("UcemeConnection");
 
         if (ucemeConnection == null)
@@ -60,6 +61,7 @@ public class Startup
         services.AddTransient<IBlogService, BlogService>();
         services.AddTransient<IBlogAiService, BlogAiService>();
         services.AddHttpClient<IVercelAiClient, VercelAiClient>();
+        services.AddHttpClient<IFrontiersArticleSource, FrontiersRssArticleSource>();
 
         // In production, the React files will be served from this directory
         services.AddControllersWithViews();

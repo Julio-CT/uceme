@@ -29,6 +29,7 @@ public partial class AddBlogAiGeneratedFlag : Migration
 
         migrationBuilder.DropColumn(
             name: "generadoPorIA",
-            table: "dbo.Blog");
+            table: "Blog",
+            schema: "dbo");
     }
 }

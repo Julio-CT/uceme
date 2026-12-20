@@ -9,7 +9,8 @@
     slug: snap-newest,
     seoTitle: seo3,
     metaDescription: meta3,
-    idUsuario: 0
+    idUsuario: 0,
+    generadoPorIA: null
   },
   {
     idBlog: 1002,
@@ -21,6 +22,7 @@
     slug: snap-middle,
     seoTitle: seo2,
     metaDescription: meta2,
-    idUsuario: 0
+    idUsuario: 0,
+    generadoPorIA: null
   }
 ]

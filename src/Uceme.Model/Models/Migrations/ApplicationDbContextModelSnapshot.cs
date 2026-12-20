@@ -337,6 +337,9 @@ namespace Uceme.UI.Data.Migrations
                     b.Property<string>("metaDescription")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool?>("generadoPorIA")
+                        .HasColumnType("bit");
+
                     b.Property<bool?>("profesional")
                         .HasColumnType("bit");
 

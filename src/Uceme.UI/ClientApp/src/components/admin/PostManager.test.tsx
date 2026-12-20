@@ -25,6 +25,7 @@ describe('(Integration) PostManager', () => {
         seoTitle: 'seo',
         slug: 'test-post',
         fecha: '2020-01-01T00:00:00.000Z',
+        generadoPorIA: true,
       },
     ];
 
@@ -45,8 +46,9 @@ describe('(Integration) PostManager', () => {
 
     renderWithSettings(<PostManager />);
 
-    // wait for the post title to appear
+    // wait for the post title and AI badge to appear
     await waitFor(() => expect(screen.getByText('Test Post')).toBeTruthy());
+    expect(screen.getByText('IA')).toBeTruthy();
 
     // click delete icon (aria-label="Delete")
     const deleteButton = screen.getByLabelText('Delete');

@@ -154,6 +154,42 @@ public sealed class BlogAuthenticatedApiIntegrationTests : VerifyBase
         await Verify(scrubbed).ConfigureAwait(false);
     }
 
+    [TestMethod]
+    public async Task Blog_addpost_with_generadoPorIA_persists_flag()
+    {
+        using var factory = new ApiWebApplicationFactory(IntegrationAssemblySetup.IdpAuthorityBaseUrl);
+        string token = JwtTestTokenBuilder.CreateAccessToken(
+            IntegrationAssemblySetup.IdpAuthorityBaseUrl,
+            "Uceme.UIAPI");
+
+        using HttpClient client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var payload = new
+        {
+            idBlog = 0,
+            titulo = "AI generated post",
+            fecha = "2026-05-09",
+            foto = "Blog4131.webp",
+            texto = "<p>Resumen IA</p>",
+            slug = "ai-post-integration-test",
+            seoTitle = "AI SEO",
+            metaDescription = "AI Meta",
+            generadoPorIA = true,
+        };
+        using var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+        using HttpResponseMessage postResponse = await client.PostAsync(new Uri("/api/blog/addpost", UriKind.Relative), content).ConfigureAwait(false);
+        postResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        using HttpResponseMessage getResponse = await client.GetAsync(new Uri("/api/blog/getpost?slug=ai-post-integration-test", UriKind.Relative)).ConfigureAwait(false);
+        getResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        string body = await getResponse.Content.ReadAsStringAsync().ConfigureAwait(false);
+        using JsonDocument doc = JsonDocument.Parse(body);
+        doc.RootElement.GetProperty("generadoPorIA").GetBoolean().ShouldBeTrue();
+        doc.RootElement.GetProperty("foto").GetString().ShouldBe("Blog4131.webp");
+    }
+
     private void SeedForDelete(ApiWebApplicationFactory factory)
     {
         using IServiceScope scope = factory.Services.CreateScope();

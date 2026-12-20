@@ -65,6 +65,7 @@ function PostManager(): ReactElement {
               link: `/post/${obj.slug}`,
               slug: obj.slug,
               seoTitle: obj.seoTitle,
+              generadoPorIA: obj.generadoPorIA,
               date: new Intl.DateTimeFormat('en-GB', {
                 year: 'numeric',
                 month: 'long',
@@ -222,7 +223,12 @@ function PostManager(): ReactElement {
                 return (
                   <tr key={post.id}>
                     <td>{post.date}</td>
-                    <td>{post.title}</td>
+                    <td>
+                      {post.title}
+                      {post.generadoPorIA && (
+                        <span className="badge bg-info text-dark ms-2">IA</span>
+                      )}
+                    </td>
                     <td>
                       <EditIcon
                         aria-label="Edit"

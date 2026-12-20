@@ -4,12 +4,14 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using Shouldly;
 using Uceme.Library.Services;
 using Uceme.Model.Data;
 using Uceme.Model.Models;
+using Uceme.Model.Settings;
 
 namespace Uceme.Library.Tests.Services;
 
@@ -20,6 +22,7 @@ public class BlogAiServiceTests
     private Mock<ILogger<BlogAiService>> logger = null!;
     private Mock<ILogger<BlogService>> blogLogger = null!;
     private Mock<IVercelAiClient> vercelAiClient = null!;
+    private Mock<IFrontiersArticleSource> frontiersArticleSource = null!;
     private BlogService blogService = null!;
     private BlogAiService testClass = null!;
 
@@ -34,8 +37,14 @@ public class BlogAiServiceTests
         this.logger = new Mock<ILogger<BlogAiService>>();
         this.blogLogger = new Mock<ILogger<BlogService>>();
         this.vercelAiClient = new Mock<IVercelAiClient>();
+        this.frontiersArticleSource = new Mock<IFrontiersArticleSource>();
         this.blogService = new BlogService(this.blogLogger.Object, this.context);
-        this.testClass = new BlogAiService(this.logger.Object, this.context, this.blogService, this.vercelAiClient.Object);
+        this.testClass = new BlogAiService(
+            this.logger.Object,
+            this.context,
+            this.blogService,
+            this.vercelAiClient.Object,
+            this.frontiersArticleSource.Object);
     }
 
     [TestMethod]
@@ -57,6 +66,9 @@ public class BlogAiServiceTests
 
         await this.testClass.EnsureMonthlyBlogEntryAsync().ConfigureAwait(false);
 
+        this.frontiersArticleSource.Verify(
+            source => source.GetRecentArticlesAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()),
+            Times.Never);
         this.vercelAiClient.Verify(client => client.GenerateTextAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         this.context.Blog.Count().ShouldBe(1);
     }
@@ -78,15 +90,107 @@ public class BlogAiServiceTests
         });
         this.context.SaveChanges();
 
+        this.frontiersArticleSource
+            .Setup(source => source.GetRecentArticlesAsync(5, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new FrontiersArticle(
+                    "Article one",
+                    "https://www.frontiersin.org/articles/10.3389/fendo.2026.0000001",
+                    "Summary one",
+                    DateTime.UtcNow.AddDays(-2),
+                    "Frontiers in Endocrinology"),
+            });
+
         this.vercelAiClient
             .Setup(client => client.GenerateTextAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync("<p>Resultados de los 5 artículos más populares...</p>");
 
         await this.testClass.EnsureMonthlyBlogEntryAsync().ConfigureAwait(false);
 
-        this.vercelAiClient.Verify(client => client.GenerateTextAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+        this.frontiersArticleSource.Verify(source => source.GetRecentArticlesAsync(5, It.IsAny<CancellationToken>()), Times.Once);
+        this.vercelAiClient.Verify(
+            client => client.GenerateTextAsync(
+                It.Is<string>(prompt =>
+                    prompt.Contains("Article one", StringComparison.Ordinal) &&
+                    prompt.Contains("https://www.frontiersin.org/articles/10.3389/fendo.2026.0000001", StringComparison.Ordinal)),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
         this.context.Blog.Count().ShouldBe(2);
-        this.context.Blog.Any(x => x.slug.StartsWith("top-5-articulos-endocrinologia-nutricion-")).ShouldBeTrue();
+        Blog createdPost = this.context.Blog.Single(x => x.slug.StartsWith("top-5-articulos-endocrinologia-nutricion-"));
+        createdPost.generadoPorIA.ShouldBe(true);
+        createdPost.foto.ShouldBe("Blog4131.webp");
+    }
+
+    [TestMethod]
+    public async Task EnsureMonthlyBlogEntryAsync_UsesConfiguredDefaultImage_WhenProvided()
+    {
+        var customOptions = Options.Create(new VercelAiSettings { DefaultImage = "CustomAi.webp" });
+        var service = new BlogAiService(
+            this.logger.Object,
+            this.context,
+            this.blogService,
+            this.vercelAiClient.Object,
+            this.frontiersArticleSource.Object,
+            customOptions);
+
+        this.frontiersArticleSource
+            .Setup(source => source.GetRecentArticlesAsync(5, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new FrontiersArticle(
+                    "Article one",
+                    "https://www.frontiersin.org/articles/1",
+                    "Summary",
+                    DateTime.UtcNow.AddDays(-1),
+                    "Frontiers in Nutrition"),
+            });
+
+        this.vercelAiClient
+            .Setup(client => client.GenerateTextAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("<p>Contenido</p>");
+
+        await service.EnsureMonthlyBlogEntryAsync().ConfigureAwait(false);
+
+        Blog createdPost = this.context.Blog.Single();
+        createdPost.foto.ShouldBe("CustomAi.webp");
+    }
+
+    [TestMethod]
+    public async Task EnsureMonthlyBlogEntryAsync_DoesNotCreatePost_WhenVercelAiReturnsEmpty()
+    {
+        this.frontiersArticleSource
+            .Setup(source => source.GetRecentArticlesAsync(5, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new FrontiersArticle(
+                    "Article one",
+                    "https://www.frontiersin.org/articles/1",
+                    "Summary",
+                    DateTime.UtcNow.AddDays(-1),
+                    "Frontiers in Endocrinology"),
+            });
+
+        this.vercelAiClient
+            .Setup(client => client.GenerateTextAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("   ");
+
+        await this.testClass.EnsureMonthlyBlogEntryAsync().ConfigureAwait(false);
+
+        this.context.Blog.Count().ShouldBe(0);
+    }
+
+    [TestMethod]
+    public async Task EnsureMonthlyBlogEntryAsync_DoesNotCreatePost_WhenNoFrontiersArticlesAreAvailable()
+    {
+        this.frontiersArticleSource
+            .Setup(source => source.GetRecentArticlesAsync(5, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<FrontiersArticle>());
+
+        await this.testClass.EnsureMonthlyBlogEntryAsync().ConfigureAwait(false);
+
+        this.vercelAiClient.Verify(client => client.GenerateTextAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        this.context.Blog.Count().ShouldBe(0);
     }
 
     private static string RandomString(int length)

@@ -8,6 +8,7 @@ type BlogPostResponse = {
   seoTitle: string;
   metaDescription?: string;
   featuredImage?: string;
+  generadoPorIA?: boolean | null;
 };
 
 export default BlogPostResponse;

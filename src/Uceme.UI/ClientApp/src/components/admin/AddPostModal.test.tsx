@@ -215,4 +215,54 @@ describe('(Integration) AddPostModal', () => {
     expect(publishBtn).not.toBeNull();
     expect((publishBtn as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it('preserves generadoPorIA when editing an AI-generated post', async () => {
+    let postedBody: { generadoPorIA?: boolean | null } = {};
+    mockAuthToken('token');
+    mockFetchSequence([
+      {
+        predicate: (url: string, opts?: any) => {
+          if (
+            !String(url).includes('addpost') ||
+            !opts?.body ||
+            String(opts.method).toUpperCase() !== 'POST'
+          ) {
+            return false;
+          }
+          postedBody = JSON.parse(opts.body as string);
+          return true;
+        },
+        response: true,
+        ok: true,
+      },
+    ]);
+
+    const existingAiPost = {
+      id: '42',
+      title: 'AI Monthly Post',
+      imageSrc: '/uploads/Blog4131.webp',
+      text: '<p>Contenido IA</p>',
+      altText: <p>Contenido IA</p>,
+      caption: 'AI Monthly Post',
+      link: '/post/ai-post',
+      date: '2026-05-09T00:00:00.000Z',
+      slug: 'ai-post',
+      seoTitle: 'AI SEO',
+      metaDescription: 'AI Meta',
+      generadoPorIA: true,
+    };
+
+    renderWithSettings(
+      <AddPostModal
+        toggle={toggle}
+        modal={true}
+        post={existingAiPost}
+        headerTitle="Editar Post"
+      />
+    );
+
+    fireEvent.click(screen.getByText('Publicar'));
+
+    await waitFor(() => expect(postedBody.generadoPorIA).toBe(true));
+  });
 });

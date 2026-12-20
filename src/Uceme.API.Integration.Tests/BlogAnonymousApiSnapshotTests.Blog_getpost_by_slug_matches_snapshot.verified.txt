@@ -8,5 +8,6 @@
   slug: snap-newest,
   seoTitle: seo3,
   metaDescription: meta3,
-  idUsuario: 0
+  idUsuario: 0,
+  generadoPorIA: null
 }

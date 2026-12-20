@@ -46,6 +46,7 @@ export function Blogs(): ReactElement {
                   caption: obj.titulo,
                   link: `/post/${obj.slug}`,
                   slug: obj.slug,
+                  generadoPorIA: obj.generadoPorIA,
                   date: new Intl.DateTimeFormat('en-GB', {
                     year: 'numeric',
                     month: 'long',

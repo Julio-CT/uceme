@@ -9,4 +9,6 @@ public class VercelAiSettings
     public string? Model { get; set; }
 
     public Uri? BaseUrl { get; set; }
+
+    public string? DefaultImage { get; set; }
 }

@@ -37,6 +37,7 @@ function BlogPost(): ReactElement {
           link: `/post/${resp.slug}`,
           slug: resp.slug,
           seoTitle: resp.seoTitle,
+          generadoPorIA: resp.generadoPorIA,
           date: new Intl.DateTimeFormat('en-GB', {
             year: 'numeric',
             month: 'long',
@@ -98,6 +99,11 @@ function BlogPost(): ReactElement {
                   <p className="single-article-author">
                     {data.post.metaDescription}
                   </p>
+                  {data.post.generadoPorIA && (
+                    <span className="badge bg-info text-dark ms-2">
+                      Generado con IA
+                    </span>
+                  )}
                 </div>
               </div>
             </article>

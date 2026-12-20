@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Uceme.Library.Services;
 
@@ -21,16 +22,16 @@ public class LoginModel : PageModel
 
     private readonly ILogger<LoginModel> logger;
 
-    private readonly IBlogAiService blogAiService;
+    private readonly IServiceScopeFactory serviceScopeFactory;
 
     public LoginModel(
         SignInManager<Uceme.Model.Models.Security.ApplicationUser> signInManager,
         ILogger<LoginModel> logger,
-        IBlogAiService blogAiService)
+        IServiceScopeFactory serviceScopeFactory)
     {
         this.signInManager = signInManager;
         this.logger = logger;
-        this.blogAiService = blogAiService;
+        this.serviceScopeFactory = serviceScopeFactory;
     }
 
     [BindProperty]
@@ -118,7 +119,9 @@ public class LoginModel : PageModel
         {
             try
             {
-                await this.blogAiService.EnsureMonthlyBlogEntryAsync().ConfigureAwait(false);
+                using IServiceScope scope = this.serviceScopeFactory.CreateScope();
+                IBlogAiService blogAiService = scope.ServiceProvider.GetRequiredService<IBlogAiService>();
+                await blogAiService.EnsureMonthlyBlogEntryAsync().ConfigureAwait(false);
             }
             catch (Exception ex)
             {

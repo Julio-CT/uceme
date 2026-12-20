@@ -236,6 +236,7 @@ function AddPostModal(props: AddPostModalProps): ReactElement {
         seoTitle,
         metaDescription,
         foto: imgSrc,
+        generadoPorIA: post?.generadoPorIA ?? null,
       };
 
       const token = await authService.getAccessToken();
