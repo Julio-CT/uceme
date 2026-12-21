@@ -1,4 +1,3 @@
-/* eslint-disable react/require-default-props */
 import * as React from 'react';
 import { Modal } from 'reactstrap';
 import DatePicker from 'reactstrap-date-picker2';
@@ -16,9 +15,9 @@ type Hospital = {
 
 type BookingModalProps = {
   toggle: () => void;
-  modal?: boolean;
-  initialSpecialty?: string;
-  initialDoctor?: string;
+  modal: boolean;
+  initialSpecialty: string | undefined;
+  initialDoctor: string | undefined;
 };
 
 type AppointmentHoursResponse = {
@@ -26,10 +25,10 @@ type AppointmentHoursResponse = {
 };
 
 function BookingModal({
-  modal = false,
+  modal,
   toggle,
-  initialSpecialty = undefined,
-  initialDoctor = undefined,
+  initialSpecialty,
+  initialDoctor,
 }: BookingModalProps): JSX.Element {
   const [alertModal, setAlertModal] = React.useState<boolean>(false);
   const alertToggle = () => setAlertModal(!alertModal);
