@@ -390,9 +390,8 @@ function BookingModal({
 
   React.useEffect(() => {
     if (!initialSpecialty || !hospitals || hospitalId) return;
-    const matchedHospital = hospitals.find(
-      (hospital) =>
-        hospital.nombre?.toLowerCase().includes(initialSpecialty.toLowerCase())
+    const matchedHospital = hospitals.find((hospital) =>
+      hospital.nombre?.toLowerCase().includes(initialSpecialty.toLowerCase())
     );
     if (matchedHospital) {
       selectHospital(matchedHospital.idDatosPro, true);

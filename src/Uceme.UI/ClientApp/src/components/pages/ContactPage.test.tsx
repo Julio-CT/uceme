@@ -40,9 +40,7 @@ test('successful contact submission clears the form without an error', async () 
   expect(
     await screen.findByText('Gracias. Hemos recibido tu mensaje.')
   ).toBeTruthy();
-  expect(
-    screen.queryByText(/Lo sentimos, el envío ha fallado/)
-  ).toBeNull();
+  expect(screen.queryByText(/Lo sentimos, el envío ha fallado/)).toBeNull();
   expect(
     (screen.getByLabelText('Nombre y apellidos') as HTMLInputElement).value
   ).toBe('');

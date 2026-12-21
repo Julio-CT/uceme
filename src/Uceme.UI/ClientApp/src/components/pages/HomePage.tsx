@@ -219,11 +219,11 @@ export default function HomePage(): React.ReactElement {
           }>
         ) => {
           const featured = Array.isArray(photos)
-            ? [...photos]
+            ? ([...photos]
                 .filter((photo) => photo.destacada)
                 .sort(
                   (left, right) => (left.posicion ?? 0) - (right.posicion ?? 0)
-                )[0] ?? photos[0]
+                )[0] ?? photos[0])
             : undefined;
           const filename = featured?.nombre?.replace('~/', '').split('/').pop();
           if (filename)

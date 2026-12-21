@@ -36,15 +36,25 @@ if (typeof global !== 'undefined' && !(global as any).localStorage) {
 // Diagnostic: check jsdom environment and whether localStorage is accessible.
 try {
   // eslint-disable-next-line no-console
-  console.log('setupTests: window.location.href=', typeof window !== 'undefined' && window.location ? window.location.href : 'no-window');
+  console.log(
+    'setupTests: window.location.href=',
+    typeof window !== 'undefined' && window.location
+      ? window.location.href
+      : 'no-window'
+  );
   try {
     // Try a harmless access to localStorage
-    const testLS = (window as any).localStorage ? (window as any).localStorage.getItem('___test') : null;
+    const testLS = (window as any).localStorage
+      ? (window as any).localStorage.getItem('___test')
+      : null;
     // eslint-disable-next-line no-console
     console.log('setupTests: localStorage access ok, value=', testLS);
   } catch (e) {
     // eslint-disable-next-line no-console
-    console.error('setupTests: localStorage access threw', e && e.stack ? e.stack : e);
+    console.error(
+      'setupTests: localStorage access threw',
+      e && e.stack ? e.stack : e
+    );
   }
 } catch (e) {
   // ignore

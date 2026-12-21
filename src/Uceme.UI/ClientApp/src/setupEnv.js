@@ -10,7 +10,9 @@
       var _store = Object.create(null);
       var storage = {
         getItem: function (key) {
-          return Object.prototype.hasOwnProperty.call(_store, key) ? _store[key] : null;
+          return Object.prototype.hasOwnProperty.call(_store, key)
+            ? _store[key]
+            : null;
         },
         setItem: function (key, value) {
           _store[key] = String(value);
@@ -19,8 +21,10 @@
           delete _store[key];
         },
         clear: function () {
-          Object.keys(_store).forEach(function (k) { delete _store[k]; });
-        }
+          Object.keys(_store).forEach(function (k) {
+            delete _store[k];
+          });
+        },
       };
 
       global.localStorage = storage;
