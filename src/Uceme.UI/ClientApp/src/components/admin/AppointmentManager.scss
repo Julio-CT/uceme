@@ -1,4 +1,4 @@
-@import '../../common.scss';
+@use '../../common.scss' as *;
 
 .padding-top {
   padding-top: 1.5em;

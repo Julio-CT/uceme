@@ -16,9 +16,25 @@ $spacing-xl: 3rem;
 $header-distance-default: 100px;
 $header-distance-large: 155px;
 
-$font-family-base: calibri, candara, segoe, 'Segoe UI', optima, arial, -apple-system, blinkmacsystemfont,
-  roboto, oxygen, ubuntu, cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-$font-family-code: source-code-pro, menlo, monaco, consolas, 'Courier New', monospace;
+$font-family-base:
+  calibri,
+  candara,
+  segoe,
+  'Segoe UI',
+  optima,
+  arial,
+  -apple-system,
+  blinkmacsystemfont,
+  roboto,
+  oxygen,
+  ubuntu,
+  cantarell,
+  'Fira Sans',
+  'Droid Sans',
+  'Helvetica Neue',
+  sans-serif;
+$font-family-code:
+  source-code-pro, menlo, monaco, consolas, 'Courier New', monospace;
 $font-size-base: 14px;
 $font-size-lg: 16px;
 $font-size-xl: 35px;
@@ -37,7 +53,6 @@ $navbar-padding-x: 0.5em;
 
 @mixin heading-base {
   line-height: 100%;
-  text-align: center;
   font-weight: 100;
 }
 

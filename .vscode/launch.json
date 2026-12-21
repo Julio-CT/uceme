@@ -6,14 +6,10 @@
     "configurations": [
         {
             "name": "Build Solution",
-            "type": "coreclr",
+            "type": "node-terminal",
             "request": "launch",
-            "preLaunchTask": "build-solution",
-            "program": "dotnet",
-            "args": ["build", "${workspaceFolder}/src/UCEME.sln"],
-            "cwd": "${workspaceFolder}",
-            "stopAtEntry": false,
-            "console": "internalConsole"
+            "command": "dotnet build src/UCEME.sln",
+            "cwd": "${workspaceFolder}"
         },
         {
             "name": ".NET Core Launch (web)",
@@ -29,7 +25,7 @@
             "serverReadyAction": {
                 "action": "openExternally",
                 "pattern": "\\bNow listening on:\\s+(https?://\\S+)",
-                "uriFormat": "%s/swagger"
+                "uriFormat": "%s"
             }, 
             "env": {
                 "ASPNETCORE_ENVIRONMENT": "Development"
@@ -55,7 +51,8 @@
                 "uriFormat": "%s/swagger"
             },
             "env": {
-                "ASPNETCORE_ENVIRONMENT": "Development"
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "ASPNETCORE_URLS": "https://localhost:5000;http://localhost:5001"
             },
             "sourceFileMap": {
                 "/Views": "${workspaceFolder}/Views"
@@ -66,6 +63,27 @@
             "type": "coreclr",
             "request": "attach",
             "processId": "${command:pickProcess}"
+        },
+        {
+            "name": "Mock API (fixture; start first)",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "pnpm run stubapi",
+            "cwd": "${workspaceFolder}/src/Uceme.UI/ClientApp"
+        },
+        {
+            "name": "ClientApp (mock API)",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "pnpm run start:mock",
+            "cwd": "${workspaceFolder}/src/Uceme.UI/ClientApp"
+        },
+        {
+            "name": "ClientApp (real API)",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "pnpm start",
+            "cwd": "${workspaceFolder}/src/Uceme.UI/ClientApp"
         }
     ]
 }

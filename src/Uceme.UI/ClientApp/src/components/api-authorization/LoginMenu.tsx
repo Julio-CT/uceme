@@ -37,6 +37,9 @@ class LoginMenu extends React.Component<LoginMenuProps, LoginMenuState> {
         <Nav.Link className="text-dark" href="/schedulemanager">
           Horarios
         </Nav.Link>
+        <Nav.Link className="text-dark" href="/techniquemanager">
+          Técnicas
+        </Nav.Link>
         <Nav.Link className="text-dark" href={logoutPath.pathname}>
           Salir
         </Nav.Link>

@@ -7,7 +7,10 @@ class EarlyJestEnvironment {
     // Create a JSDOM instance early with a non-opaque URL so localStorage
     // and other web APIs are available and won't throw SecurityError.
     const dom = new JSDOM('<!doctype html><html><body></body></html>', {
-      url: (this.config.testEnvironmentOptions && this.config.testEnvironmentOptions.url) || 'http://localhost',
+      url:
+        (this.config.testEnvironmentOptions &&
+          this.config.testEnvironmentOptions.url) ||
+        'http://localhost',
       runScripts: 'dangerously',
       resources: 'usable',
     });
@@ -16,21 +19,30 @@ class EarlyJestEnvironment {
 
     // Provide a safe localStorage/sessionStorage if jsdom's default throws.
     try {
-      if (!win.localStorage || (function () {
-        try {
-          // try simple access
-          win.localStorage.getItem('__jest_test__');
-          return false;
-        } catch (e) {
-          return true;
-        }
-      })()) {
+      if (
+        !win.localStorage ||
+        (function () {
+          try {
+            // try simple access
+            win.localStorage.getItem('__jest_test__');
+            return false;
+          } catch (e) {
+            return true;
+          }
+        })()
+      ) {
         const _store = {};
         win.localStorage = {
           getItem: (k) => (_store.hasOwnProperty(k) ? _store[k] : null),
-          setItem: (k, v) => { _store[k] = String(v); },
-          removeItem: (k) => { delete _store[k]; },
-          clear: () => { Object.keys(_store).forEach((k) => delete _store[k]); },
+          setItem: (k, v) => {
+            _store[k] = String(v);
+          },
+          removeItem: (k) => {
+            delete _store[k];
+          },
+          clear: () => {
+            Object.keys(_store).forEach((k) => delete _store[k]);
+          },
         };
         win.sessionStorage = win.localStorage;
       }
@@ -39,7 +51,18 @@ class EarlyJestEnvironment {
     }
 
     // Copy necessary properties to the Node global so modules see a browser-like env
-    const exposedProperties = ['window', 'document', 'navigator', 'localStorage', 'sessionStorage', 'location', 'history', 'Event', 'CustomEvent', 'getComputedStyle'];
+    const exposedProperties = [
+      'window',
+      'document',
+      'navigator',
+      'localStorage',
+      'sessionStorage',
+      'location',
+      'history',
+      'Event',
+      'CustomEvent',
+      'getComputedStyle',
+    ];
     exposedProperties.forEach((prop) => {
       if (prop in win) {
         global[prop] = win[prop];
@@ -62,8 +85,10 @@ class EarlyJestEnvironment {
     // Mirror some Node globals into the JSDOM window so modules that expect
     // `process`, `console`, or timers work as in Jest's default env.
     try {
-      this.global.process = typeof process !== 'undefined' ? process : undefined;
-      this.global.console = typeof console !== 'undefined' ? console : this.global.console;
+      this.global.process =
+        typeof process !== 'undefined' ? process : undefined;
+      this.global.console =
+        typeof console !== 'undefined' ? console : this.global.console;
       this.global.setTimeout = setTimeout;
       this.global.clearTimeout = clearTimeout;
       this.global.setInterval = setInterval;

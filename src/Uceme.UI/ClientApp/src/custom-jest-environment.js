@@ -10,7 +10,10 @@ class CustomJestEnvironment extends JsdomEnvironment {
       if (!this.global.localStorage) {
         const store = {};
         this.global.localStorage = {
-          getItem: (key) => (Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null),
+          getItem: (key) =>
+            Object.prototype.hasOwnProperty.call(store, key)
+              ? store[key]
+              : null,
           setItem: (key, value) => {
             store[key] = String(value);
           },
