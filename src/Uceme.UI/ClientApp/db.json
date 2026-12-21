@@ -155,5 +155,25 @@
   },
   "addappointment": {
     "status": 200
-  }
+  },
+  "mostrarfotos": [],
+  "hospitals": [
+    {
+      "idDatosPro": "1",
+      "nombre": "Hospital de prueba",
+      "direccion": "Madrid",
+      "telefono": "910000000",
+      "email": "qa@example.com"
+    }
+  ],
+  "gettechniques": [
+    {
+      "idTecnica": "3",
+      "titulo": "Tiroidectomía sin cicatriz visible",
+      "foto": "~/uploads/tiroidectomia-sin-cicatriz.webp",
+      "texto": "Técnica quirúrgica mínimamente invasiva de UCEME.",
+      "fecha": "2020-06-02T00:00:00",
+      "nombre": "Tiroidectomía sin cicatriz"
+    }
+  ]
 }

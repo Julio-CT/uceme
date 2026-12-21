@@ -6,7 +6,6 @@ import Appointment from '../../library/Appointment';
 import AppointmentResponse from '../../library/AppointmentResponse';
 import { DateTimeUtils } from '../../library/DateTimeUtils';
 import './AppointmentManager.scss';
-import '../appointment-sections/AppointmentModal.scss';
 import authService from '../api-authorization/AuthorizeService';
 import SettingsContext, { Settings } from '../../SettingsContext';
 

@@ -1,0 +1,52 @@
+.uceme-booking-dialog {
+  width: min(42rem, calc(100vw - 2rem));
+  max-width: min(42rem, calc(100vw - 2rem));
+  margin: 1rem auto;
+}
+
+.uceme-booking-content {
+  display: flex;
+  max-height: calc(100vh - 2rem);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #bfc8c8;
+  border-radius: 16px;
+  background-color: #fff;
+  color: #141d1d;
+  box-shadow: 0 24px 48px rgb(0 0 0 / 18%);
+}
+
+.uceme-booking-content > form {
+  min-height: 0;
+}
+
+.uceme-booking-content .rdp-popover {
+  z-index: 20;
+  overflow: hidden;
+  border: 1px solid #bfc8c8;
+  border-radius: 12px;
+  background-color: #fff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+}
+
+html.dark .uceme-booking-content {
+  border-color: #3f4948;
+  background-color: #07100f;
+  color: #dae5e3;
+}
+
+html.dark .uceme-booking-content .rdp-popover {
+  border-color: #3f4948;
+  background-color: #07100f;
+  color: #dae5e3;
+}
+
+@media (width <= 575px) {
+  .uceme-booking-dialog {
+    margin: 0.5rem auto;
+  }
+
+  .uceme-booking-content {
+    max-height: calc(100vh - 1rem);
+  }
+}

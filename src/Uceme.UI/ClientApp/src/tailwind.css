@@ -1,0 +1,24 @@
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .uceme-button-primary {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-solid border-transparent bg-light-primary px-5 py-3 font-label text-label-lg text-light-on-primary no-underline transition-all duration-state-change ease-in-out hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary dark:hover:bg-dark-primary-container dark:focus-visible:outline-dark-primary;
+  }
+
+  .uceme-button-secondary {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-solid border-light-outline bg-light-surface-container-lowest px-5 py-3 font-label text-label-lg text-light-primary no-underline transition-all duration-state-change ease-in-out hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-outline dark:bg-dark-surface-container-lowest dark:text-dark-primary dark:hover:bg-dark-surface-container-low dark:focus-visible:outline-dark-primary;
+  }
+
+  .uceme-button-text {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded border-0 bg-transparent p-0 font-label text-label-lg text-light-primary no-underline transition-colors duration-state-change ease-in-out hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:bg-transparent dark:text-dark-primary dark:focus-visible:outline-dark-primary;
+  }
+
+  .uceme-icon-button {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-full border border-solid border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-all duration-state-change ease-in-out hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface dark:hover:bg-dark-surface-container dark:focus-visible:outline-dark-primary;
+  }
+
+  .uceme-button-compact {
+    @apply px-5 py-2.5;
+  }
+}

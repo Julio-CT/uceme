@@ -1,4 +1,4 @@
-@import '../../common.scss';
+@use '../../common.scss' as *;
 
 .rbc-calendar {
   padding: 2em 0;
